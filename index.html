@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تحدي الأذكياء V2 | زياد عماد ©</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #d4af37; --bg: #050a18; --glass: rgba(255, 255, 255, 0.03); }
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            margin: 0; background: var(--bg); color: white; 
+            display: flex; justify-content: center; align-items: center; 
+            min-height: 100vh; overflow: hidden;
+            background-image: radial-gradient(circle at center, #1a2a4a 0%, #050a18 100%);
+        }
+
+        #app { 
+            width: 95%; max-width: 800px; height: 92vh; 
+            border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 30px; 
+            background: var(--glass); backdrop-filter: blur(20px);
+            display: flex; flex-direction: column; padding: 25px; 
+            position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .header-ui { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        
+        /* التايمر الجديد */
+        #timer { 
+            font-size: 1.5rem; font-weight: 900; color: var(--gold);
+            background: rgba(0,0,0,0.5); padding: 5px 20px; border-radius: 50px;
+            border: 2px solid var(--gold); box-shadow: 0 0 15px var(--gold);
+        }
+
+        .hearts-ui { font-size: 2rem; color: #ff3366; filter: drop-shadow(0 0 5px #ff3366); }
+
+        /* منطقة الصور */
+        .img-stage { 
+            width: 100%; height: 280px; border-radius: 20px; 
+            border: 1px solid rgba(212, 175, 55, 0.5); overflow: hidden; 
+            background: #000; margin-bottom: 20px; position: relative;
+        }
+        .img-stage img { width: 100%; height: 100%; object-fit: cover; }
+        .img-stage::after { content: "🎯"; position: absolute; top: 45%; left: 45%; font-size: 3rem; opacity: 0.1; z-index: 0; }
+
+        /* الأزرار جنب بعض */
+        .grid-options { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .opt-card { 
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(212, 175, 55, 0.2); 
+            padding: 18px; border-radius: 15px; cursor: pointer; transition: 0.3s;
+            display: flex; align-items: center; font-size: 1.2rem; font-weight: bold;
+        }
+        .opt-card:hover { background: rgba(212, 175, 55, 0.1); border-color: var(--gold); transform: translateY(-3px); }
+        .opt-idx { width: 30px; height: 30px; background: var(--gold); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-left: 15px; font-weight: 900; }
+
+        .correct { background: #1b4332 !important; border-color: #00ff88 !important; box-shadow: 0 0 20px #00ff88; }
+        .wrong { background: #431b1b !important; border-color: #ff3366 !important; box-shadow: 0 0 20px #ff3366; }
+
+        /* الشهادة المودرن */
+        .final-cert { 
+            background: linear-gradient(145deg, #000, #111); color: var(--gold); 
+            padding: 40px; border: 5px solid var(--gold); border-radius: 20px; text-align: center;
+        }
+
+        .rights { position: absolute; bottom: 15px; width: 100%; text-align: center; color: var(--gold); font-weight: bold; font-size: 0.9rem; letter-spacing: 1px; left: 0; }
+        .hidden { display: none !important; }
+        input { width: 80%; padding: 15px; border-radius: 15px; border: 2px solid var(--gold); background: transparent; color: white; text-align: center; font-size: 1.5rem; margin: 20px 0; outline: none; }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <div id="screen-start" style="text-align: center; padding-top: 50px;">
+        <h1 style="color:var(--gold); font-size: 3.5rem; margin:0; text-shadow: 0 0 20px var(--gold);">تحدي الأذكياء</h1>
+        <p>بواسطة زياد عماد © 2026</p>
+        <input type="text" id="user-input" placeholder="اكتب اسمك الثلاثي هنا...">
+        <br>
+        <button onclick="launchGame()" style="width:250px; padding:20px; background:var(--gold); border:none; border-radius:50px; cursor:pointer; font-weight:900; font-size:1.5rem; box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);">ابدأ التحدي ⚡</button>
+    </div>
+
+    <div id="screen-game" class="hidden">
+        <div class="header-ui">
+            <div id="hearts-box" class="hearts-ui"></div>
+            <div id="timer">60</div>
+            <div id="score-ui" style="color:var(--gold); font-weight:900;">النقاط: 0</div>
+        </div>
+        
+        <div class="img-stage"><img id="q-img" src="" onerror="this.style.display='none'"></div>
+        
+        <div id="q-text" style="font-size:1.6rem; text-align:center; min-height:80px; margin-bottom:20px; font-weight:700;"></div>
+        
+        <div id="options-box" class="grid-options"></div>
+    </div>
+
+    <div id="screen-res" class="hidden">
+        <div class="final-cert">
+            <h2 style="margin:0; text-transform: uppercase;">Certificate of Excellence</h2>
+            <p>نقر بأن البطل:</p>
+            <h1 id="res-name" style="color:#fff; font-size: 3rem; border-bottom: 2px solid var(--gold); display: inline-block;">-</h1>
+            <p>قد اجتاز التحدي بلقب:</p>
+            <h2 id="res-rank" style="font-size: 2.5rem; text-shadow: 0 0 10px #fff;">-</h2>
+            <div style="display:flex; justify-content:space-around; margin-top:30px; font-weight:bold; font-size: 1.2rem;">
+                <div>الدرجة: <span id="res-score">0</span></div>
+                <div>التاريخ: <span id="res-date"></span></div>
+            </div>
+        </div>
+        <button onclick="location.reload()" style="width:100%; margin-top:20px; padding:15px; background:var(--gold); border:none; border-radius:15px; cursor:pointer; font-weight:900;">إعادة الاختبار 🔄</button>
+    </div>
+
+    <div class="rights">زياد عماد © 2026</div>
+</div>
+
+<script>
+    // 20 سؤال جديد تماماً
+    const pool = [
+        { q: "ما هي القارة التي تسمى القارة القطبية الجنوبية؟", o: ["أوروبا", "أفريقيا", "أنتاركتيكا", "آسيا"], a: 2, i: "1.jpg" },
+        { q: "ما هو أثقل كوكب في المجموعة الشمسية؟", o: ["المريخ", "الأرض", "المشتري", "زحل"], a: 2, i: "2.jpg" },
+        { q: "من هو مؤلف كتاب (مقدمة ابن خلدون)؟", o: ["ابن خلدون", "ابن سينا", "الفارابي", "الغزالي"], a: 0, i: "3.jpg" },
+        { q: "ما هي عاصمة اليابان؟", o: ["سول", "بكين", "طوكيو", "كيوتو"], a: 2, i: "4.jpg" },
+        { q: "كم عدد أسنان الشخص البالغ؟", o: ["28", "30", "32", "34"], a: 2, i: "5.jpg" },
+        { q: "ما هو المعدن الذي يمتاز بخفة وزنه ويستخدم في الطائرات؟", o: ["الحديد", "النحاس", "الألمنيوم", "الرصاص"], a: 2, i: "6.jpg" },
+        { q: "في أي مدينة يقع برج إيفل؟", o: ["لندن", "روما", "باريس", "برلين"], a: 2, i: "7.jpg" },
+        { q: "ما هو أصغر محيط في العالم؟", o: ["الهندي", "المتجمّد الشمالي", "الهادئ", "الأطلسي"], a: 1, i: "8.jpg" },
+        { q: "من هو مخترع الهاتف؟", o: ["أديسون", "جراهام بيل", "نيوتن", "تسلا"], a: 1, i: "9.jpg" },
+        { q: "ما هو العنصر الكيميائي الذي رمزه (Au)؟", o: ["الفضة", "الذهب", "النحاس", "الحديد"], a: 1, i: "10.jpg" },
+        { q: "كم عدد ألوان قوس قزح؟", o: ["5", "6", "7", "8"], a: 2, i: "11.jpg" },
+        { q: "ما هي أكبر جزيرة في العالم؟", o: ["مدغشقر", "قبرص", "جرينلاند", "أستراليا"], a: 2, i: "12.jpg" },
+        { q: "ما هو الحيوان الذي يلقب بسفينة الصحراء؟", o: ["الخيل", "الجمل", "الفيل", "الزرافة"], a: 1, i: "13.jpg" },
+        { q: "ما هي الدولة التي استضافت أول كأس عالم؟", o: ["البرازيل", "الأرجنتين", "الأوروغواي", "إيطاليا"], a: 2, i: "14.jpg" },
+        { q: "ما هو أطول بناء في العالم حالياً؟", o: ["برج إيفل", "برج خليفة", "ساعة مكة", "برج شنغهاي"], a: 1, i: "15.jpg" },
+        { q: "ما هي لغة البرازيل الرسمية؟", o: ["الإسبانية", "الفرنسية", "البرتغالية", "الإنجليزية"], a: 2, i: "16.jpg" },
+        { q: "كم عدد صمامات قلب الإنسان؟", o: ["2", "3", "4", "5"], a: 2, i: "17.jpg" },
+        { q: "ما هي عاصمة السعودية؟", o: ["جدة", "مكة", "الرياض", "الدمام"], a: 2, i: "18.jpg" },
+        { q: "ما هو الكوكب الذي يشتهر بحلقاته؟", o: ["نبتون", "أورانوس", "زحل", "المشتري"], a: 2, i: "19.jpg" },
+        { q: "في أي عام انتهت الحرب العالمية الثانية؟", o: ["1918", "1939", "1945", "1950"], a: 2, i: "20.jpg" }
+    ];
+
+    let questions = [], cur = 0, score = 0, lives = 4, pName = "", timer = null, timeLeft = 60;
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    // نظام البيب المطور (Professional Synth)
+    function synthBeep(type) {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(type === 'win' ? 660 : 150, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(type === 'win' ? 880 : 50, audioCtx.currentTime + 0.2);
+        g.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+    }
+
+    function talk(txt) {
+        window.speechSynthesis.cancel();
+        const m = new SpeechSynthesisUtterance(txt);
+        m.lang = 'ar-SA';
+        window.speechSynthesis.speak(m);
+    }
+
+    function launchGame() {
+        pName = document.getElementById('user-input').value.trim() || "بطل";
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        questions = pool.sort(() => Math.random() - 0.5);
+        document.getElementById('screen-start').classList.add('hidden');
+        document.getElementById('screen-game').classList.remove('hidden');
+        renderHearts();
+        nextQ();
+    }
+
+    function renderHearts() {
+        document.getElementById('hearts-box').innerHTML = "❤".repeat(lives);
+    }
+
+    function nextQ() {
+        if (cur >= questions.length || lives <= 0) { showRes(); return; }
+        const q = questions[cur];
+        document.getElementById('q-text').innerText = q.q;
+        const img = document.getElementById('q-img');
+        img.style.display = 'block';
+        img.src = q.i; // يسحب من الفولدر محلياً
+        
+        const box = document.getElementById('options-box');
+        box.innerHTML = '';
+        q.o.forEach((o, i) => {
+            const btn = document.createElement('div');
+            btn.className = 'opt-card';
+            btn.innerHTML = `<div class="opt-idx">${i+1}</div> ${o}`;
+            btn.onclick = () => check(i, q.a, btn);
+            box.appendChild(btn);
+        });
+        talk(q.q);
+        resetTimer();
+    }
+
+    function resetTimer() {
+        clearInterval(timer);
+        timeLeft = 60;
+        document.getElementById('timer').innerText = timeLeft;
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = timeLeft;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                lives--; renderHearts(); synthBeep('lose');
+                talk("انتهى الوقت");
+                setTimeout(() => { cur++; nextQ(); }, 1200);
+            }
+        }, 1000);
+    }
+
+    function check(idx, correct, btn) {
+        clearInterval(timer);
+        if (idx === correct) {
+            btn.classList.add('correct'); score += 5;
+            synthBeep('win'); talk("صح");
+        } else {
+            btn.classList.add('wrong');
+            document.querySelectorAll('.opt-card')[correct].classList.add('correct');
+            lives--; renderHearts(); synthBeep('lose');
+            talk("خطأ");
+        }
+        document.getElementById('score-ui').innerText = "النقاط: " + score;
+        setTimeout(() => { cur++; nextQ(); }, 1500);
+    }
+
+    function showRes() {
+        clearInterval(timer);
+        document.getElementById('screen-game').classList.add('hidden');
+        document.getElementById('screen-res').classList.remove('hidden');
+        document.getElementById('res-name').innerText = pName;
+        document.getElementById('res-score').innerText = score + "/100";
+        document.getElementById('res-date').innerText = new Date().toLocaleDateString('ar-EG');
+        let r = score >= 90 ? "أسطورة المعرفة" : score >= 70 ? "محترف متميز" : "بطل مثابر";
+        document.getElementById('res-rank').innerText = r;
+        talk("مبروك يا " + pName + " حصلت على لقب " + r);
+    }
+</script>
+</body>
+</html>
